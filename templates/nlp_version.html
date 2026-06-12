@@ -1,0 +1,208 @@
+{% extends '_layout.html' %}
+
+{% block content %}
+<div class="main-content">
+
+    {% if not results %}
+        <!-- NLP HERO -->
+        <div class="page-hero nlp-hero">
+            <div class="hero-icon-bg">🧠</div>
+            <div class="hero-text">
+                <h1 class="title" style="color: #0e7490; text-align:left;">NLP Resume Analyser</h1>
+                <p class="subtitle" style="text-align:left;">Uses spaCy &amp; pyresparser to extract structured data — skills, education, experience — and score fit against the job description.</p>
+            </div>
+        </div>
+
+        <div class="tab-content-container nlp-pane">
+            <div class="pane-inner">
+                <div class="pane-left">
+                    <h2 class="tab-pane-title" style="color: var(--nlp-primary);">NLP Analysis</h2>
+                    <p class="tab-pane-desc">Upload a single resume to extract structured data and see a keyword-level match against the job description.</p>
+
+                    <div class="how-it-works">
+                        <div class="hiw-step">
+                            <span class="hiw-num" style="background: var(--nlp-primary); color:#fff;">1</span>
+                            <span>Paste the job description</span>
+                        </div>
+                        <div class="hiw-step">
+                            <span class="hiw-num" style="background: var(--nlp-primary); color:#fff;">2</span>
+                            <span>Upload a resume (PDF or DOCX)</span>
+                        </div>
+                        <div class="hiw-step">
+                            <span class="hiw-num" style="background: var(--nlp-primary); color:#fff;">3</span>
+                            <span>Get structured extraction + skill match</span>
+                        </div>
+                    </div>
+
+                    <div style="background: var(--nlp-soft); border: 1px solid var(--nlp-mid); border-radius:7px; padding: 0.85rem 1rem; margin-top: 0.5rem; font-size: 0.84rem; color: #0e7490;">
+                        ℹ️ NLP mode uses <strong>spaCy</strong> for entity extraction — no AI API call is needed.
+                    </div>
+                </div>
+
+                <div class="pane-right nlp-form-pane">
+                    <form action="{{ url_for('analyze_nlp') }}" method="POST" enctype="multipart/form-data" class="analysis-form">
+                        <div class="form-group">
+                            <label for="job_desc_nlp">🧾 Job Description</label>
+                            <textarea id="job_desc_nlp" name="job_desc" rows="9" placeholder="Paste the full job description here…"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="resume_nlp">📄 Upload Resume</label>
+                            <div class="file-drop-zone" style="border-color: var(--nlp-mid);" id="nlp-drop">
+                                <input type="file" id="resume_nlp" name="resume" accept=".pdf,.docx" class="file-input-hidden">
+                                <label for="resume_nlp" class="file-drop-label">
+                                    <span class="file-drop-icon">⬆️</span>
+                                    <span class="file-drop-text">Click or drag &amp; drop</span>
+                                    <span class="file-drop-hint">.pdf or .docx · single file</span>
+                                </label>
+                                <p class="file-chosen-name" id="nlp-filename" style="color: var(--nlp-primary);"></p>
+                            </div>
+                        </div>
+                        <button type="submit" class="button-primary" style="background-color: var(--nlp-primary);">🚀 Analyse with NLP</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- RESULTS -->
+        <div class="results-page">
+            <div class="results-header" style="border-bottom-color: var(--nlp-mid);">
+                <a href="{{ url_for('nlp_version') }}" class="back-link" style="border-color:var(--nlp-mid);"
+                   onmouseover="this.style.background='var(--nlp-soft)';this.style.color='var(--nlp-primary)'"
+                   onmouseout="this.style.background='';this.style.color=''">
+                    &laquo; New Analysis
+                </a>
+                <div>
+                    <h1 class="results-title">NLP Analysis Report</h1>
+                    <p class="results-subtitle">
+                        File: <strong>{{ results.filename }}</strong> &nbsp;·&nbsp;
+                        Candidate: <strong>{{ results.name or 'N/A' }}</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="seeker-report-card">
+
+                <div class="seeker-top-grid">
+                    <div class="stat-box chart-box">
+                        <h3>JD Match Score</h3>
+                        <div class="chart-container-donut">
+                            <canvas id="scoreChart"></canvas>
+                            <div class="chart-center-text nlp-score-text">{{ results.score }}%</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>Email</h3>
+                        <div class="stat-big-number" style="font-size: 1.1rem; color: var(--nlp-primary); margin-top: 1rem; word-break: break-all;">
+                            {{ results.email or '—' }}
+                        </div>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>Phone</h3>
+                        <div class="stat-big-number" style="font-size: 1.4rem; color: var(--nlp-primary); margin-top: 1rem;">
+                            {{ results.phone or '—' }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seeker-section">
+                    <h2><span class="icon">🔑</span> Keyword &amp; Skill Match</h2>
+                    <div class="skills-grid">
+                        <div>
+                            <h3 class="skills-subhead matched-head">✅ Matched Skills ({{ results.matched_skills | length }})</h3>
+                            <div class="skill-tags">
+                                {% for skill in results.matched_skills %}
+                                    <span class="skill-tag matched">{{ skill }}</span>
+                                {% else %}
+                                    <p class="empty-note">No matched skills found.</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="skills-subhead missing-head">❌ Missing Skills ({{ results.missing_skills | length }})</h3>
+                            <div class="skill-tags">
+                                {% for skill in results.missing_skills %}
+                                    <span class="skill-tag missing">{{ skill }}</span>
+                                {% else %}
+                                    <p class="empty-note">None missing. Great match! 🎉</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="seeker-section">
+                    <h2><span class="icon">🎓</span> Extracted Education</h2>
+                    <ul class="recommendations-list">
+                        {% for edu in results.education %}
+                            <li>{{ edu }}</li>
+                        {% else %}
+                            <li class="empty-note">No education details extracted.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="seeker-section">
+                    <h2><span class="icon">💼</span> Extracted Experience</h2>
+                    <ul class="recommendations-list">
+                        {% for exp in results.experience %}
+                            <li>{{ exp }}</li>
+                        {% else %}
+                            <li class="empty-note">No experience details extracted.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="seeker-section">
+                    <h2><span class="icon">💡</span> All Skills Extracted</h2>
+                    <div class="skill-tags">
+                        {% for skill in results.all_skills %}
+                            <span class="skill-tag" style="background:#e0f7fa;color:#0e7490;border:1px solid #a5f3fc;">{{ skill }}</span>
+                        {% else %}
+                            <p class="empty-note">No skills extracted by the model.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const score = {{ results.score | tojson }};
+                new Chart(document.getElementById('scoreChart'), {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [score, 100 - score],
+                            backgroundColor: ['#0891b2', '#cffafe'],
+                            borderColor:     ['#0891b2', '#cffafe'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '72%',
+                        plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                    }
+                });
+            });
+        </script>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const nlpInput = document.getElementById('resume_nlp');
+    const nlpFilename = document.getElementById('nlp-filename');
+    if (nlpInput && nlpFilename) {
+        nlpInput.addEventListener('change', function() {
+            nlpFilename.textContent = this.files.length ? '📄 ' + this.files[0].name : '';
+        });
+    }
+});
+</script>
+{% endblock %}

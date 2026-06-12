@@ -1,0 +1,565 @@
+{% extends '_layout.html' %}
+
+{% block content %}
+<div class="main-content">
+
+{% if not results %}
+<!-- ══════════════════════════════════════════ SEARCH PAGE ══ -->
+<div class="co-search-page">
+    <div class="co-search-hero">
+        <div class="co-search-hero-bg"></div>
+        <div class="co-search-hero-content">
+            <div class="co-search-hero-icon">🏢</div>
+            <h1 class="co-search-hero-title">Company Intelligence</h1>
+            <p class="co-search-hero-sub">Deep-dive any company — full LinkedIn profile, hiring breakdown, people insights &amp; more.</p>
+            <form action="{{ url_for('analyze_company') }}" method="POST" id="co-form" class="co-hero-form">
+                <input type="hidden" name="company_slug" id="co-slug">
+                <div class="co-hero-input-wrap">
+                    <span class="co-hero-search-icon">🔍</span>
+                    <input type="text" id="co-company" name="company_name"
+                           placeholder="Search any company — Google, Stripe, Zepto…"
+                           autocomplete="off" required class="co-hero-input">
+                    <div class="co-dropdown" id="co-dropdown"></div>
+                </div>
+                <button type="submit" class="co-hero-btn" id="co-submit-btn">Analyse →</button>
+            </form>
+            <p class="co-search-hint">Works with any casing &nbsp;·&nbsp; Instant suggestions &nbsp;·&nbsp; No login needed</p>
+        </div>
+    </div>
+    <div class="co-feature-tiles">
+        <div class="co-feature-tile">
+            <span class="co-ft-icon">🔵</span>
+            <strong>Company Profile</strong>
+            <p>Logo, about, specialties, ticker, affiliated &amp; similar companies</p>
+        </div>
+        <div class="co-feature-tile">
+            <span class="co-ft-icon">🟢</span>
+            <strong>Hiring Intelligence</strong>
+            <p>Live roles with department breakdown, seniority mix &amp; work-mode split</p>
+        </div>
+        <div class="co-feature-tile">
+            <span class="co-ft-icon">🟣</span>
+            <strong>People &amp; Culture</strong>
+            <p>Top employee skills, universities &amp; where people came from</p>
+        </div>
+        <div class="co-feature-tile">
+            <span class="co-ft-icon">📊</span>
+            <strong>Data Reliability</strong>
+            <p>Live source scorecard so you know exactly how fresh each field is</p>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- ══════════════════════════════════════════ RESULTS PAGE ══ -->
+
+<!-- ── IDENTITY BANNER ─────────────────────────────────────── -->
+<div class="co-identity-banner">
+    <div class="co-identity-left">
+        <div class="co-identity-logo-wrap">
+            {% if results.logo %}
+                <img src="{{ results.logo }}" alt="{{ results.name }}" class="co-identity-logo">
+            {% else %}
+                <div class="co-identity-initials">{{ (results.name or '?')[:2].upper() }}</div>
+            {% endif %}
+            {% if results.hiring and results.hiring.is_hiring %}
+                <span class="co-hiring-dot" title="Actively Hiring"></span>
+            {% endif %}
+        </div>
+        <div class="co-identity-text">
+            <div class="co-identity-name-row">
+                <h1 class="co-identity-name">{{ results.name or 'Company Profile' }}</h1>
+                {% if results.ticker %}
+                    <span class="co-ticker-badge">📈 {{ results.ticker }}</span>
+                {% endif %}
+            </div>
+            {% if results.tagline %}
+                <p class="co-identity-tagline">{{ results.tagline[:200] }}</p>
+            {% endif %}
+            <div class="co-identity-chips">
+                {% if results.industry %}<span class="co-id-chip co-chip-industry">🏭 {{ results.industry }}</span>{% endif %}
+                {% if results.location %}<span class="co-id-chip co-chip-location">📍 {{ results.location }}</span>{% endif %}
+                {% if results.founded  %}<span class="co-id-chip">📅 Est. {{ results.founded }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="co-identity-actions">
+        <a href="{{ url_for('company_analysis') }}" class="co-action-back">← New Search</a>
+        {% if results.linkedin_url %}
+        <a href="{{ results.linkedin_url }}" target="_blank" rel="noopener" class="co-action-li">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+        </a>
+        {% endif %}
+        {% if results.website %}
+        <a href="{{ results.website }}" target="_blank" rel="noopener" class="co-action-web">🌐 Website</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if results.error %}
+<div class="co-alert co-alert-warn">⚠️ {{ results.error }}</div>
+{% endif %}
+
+<!-- ── STATS STRIP ──────────────────────────────────────────── -->
+<div class="co-stats-strip">
+    <div class="co-stat-item">
+        <div class="co-stat-icon co-stat-icon-blue">👥</div>
+        <div class="co-stat-body">
+            <div class="co-stat-val">{{ results.employee_count or results.employee_range or '—' }}</div>
+            <div class="co-stat-label">Employees</div>
+        </div>
+    </div>
+    <div class="co-stat-divider"></div>
+    <div class="co-stat-item">
+        <div class="co-stat-icon co-stat-icon-amber">👁️</div>
+        <div class="co-stat-body">
+            <div class="co-stat-val">{{ results.followers or '—' }}</div>
+            <div class="co-stat-label">LI Followers</div>
+        </div>
+    </div>
+    <div class="co-stat-divider"></div>
+    <div class="co-stat-item">
+        <div class="co-stat-icon co-stat-icon-violet">🏷️</div>
+        <div class="co-stat-body">
+            <div class="co-stat-val">{{ results.company_type or '—' }}</div>
+            <div class="co-stat-label">Type</div>
+        </div>
+    </div>
+    {% if results.funding %}
+    <div class="co-stat-divider"></div>
+    <div class="co-stat-item">
+        <div class="co-stat-icon co-stat-icon-green">💰</div>
+        <div class="co-stat-body">
+            <div class="co-stat-val">{{ results.funding }}</div>
+            <div class="co-stat-label">Funding</div>
+        </div>
+    </div>
+    {% endif %}
+    {% if results.hiring %}
+    <div class="co-stat-divider"></div>
+    <div class="co-stat-item">
+        <div class="co-stat-icon {% if results.hiring.is_hiring %}co-stat-icon-green{% else %}co-stat-icon-slate{% endif %}">
+            {% if results.hiring.is_hiring %}🟢{% else %}⚪{% endif %}
+        </div>
+        <div class="co-stat-body">
+            <div class="co-stat-val">{{ results.hiring.total_jobs or ('Yes' if results.hiring.is_hiring else 'No') }}</div>
+            <div class="co-stat-label">Open Roles</div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ══ SECTION 1: COMPANY PROFILE ═════════════════════════════ -->
+<div class="co-section-heading">
+    <span class="co-section-num">①</span>
+    <h2>Company Profile</h2>
+    <span class="co-section-source">Source: LinkedIn Company Page</span>
+</div>
+
+<div class="co-main-grid">
+    <div class="co-col-left">
+
+        {% if results.about %}
+        <div class="co-panel">
+            <div class="co-panel-head co-panel-head-blue">
+                <span class="co-panel-icon">📋</span><h3>About</h3>
+            </div>
+            <div class="co-panel-body">
+                <p class="co-about-para">{{ results.about }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.specialties %}
+        <div class="co-panel">
+            <div class="co-panel-head co-panel-head-amber">
+                <span class="co-panel-icon">⚡</span><h3>Specialties</h3>
+            </div>
+            <div class="co-panel-body">
+                <div class="co-specialty-cloud">
+                    {% for spec in results.specialties %}
+                    <span class="co-specialty-tag" style="--i:{{ loop.index }}">{{ spec }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results.social_links %}
+        <div class="co-panel">
+            <div class="co-panel-head co-panel-head-violet">
+                <span class="co-panel-icon">🌐</span><h3>Social Presence</h3>
+            </div>
+            <div class="co-panel-body">
+                <div class="co-social-row">
+                    {% for platform, link in results.social_links.items() %}
+                    <a href="{{ link }}" target="_blank" rel="noopener" class="co-social-card co-soc-{{ platform }}">
+                        <span class="co-soc-icon">
+                            {% if platform=='twitter' %}𝕏{% elif platform=='instagram' %}📸
+                            {% elif platform=='facebook' %}f{% elif platform=='youtube' %}▶
+                            {% elif platform=='github' %}</>{% endif %}
+                        </span>
+                        <span class="co-soc-name">{{ platform|capitalize }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="co-col-right">
+
+        <!-- Similar companies -->
+        {% if results.similar_companies %}
+        <div class="co-panel">
+            <div class="co-panel-head co-panel-head-slate">
+                <span class="co-panel-icon">🔍</span><h3>Similar Companies</h3>
+            </div>
+            <div class="co-panel-body" style="padding:0;">
+                {% for co in results.similar_companies %}
+                <a href="{{ co.url }}" target="_blank" rel="noopener" class="co-similar-row">
+                    <div class="co-similar-avatar">{{ co.name[:2].upper() }}</div>
+                    <span class="co-similar-name">{{ co.name }}</span>
+                    <span class="co-similar-arrow">↗</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Affiliated companies -->
+        {% if results.affiliated_companies %}
+        <div class="co-panel">
+            <div class="co-panel-head co-panel-head-slate">
+                <span class="co-panel-icon">🔗</span><h3>Affiliated Companies</h3>
+            </div>
+            <div class="co-panel-body" style="padding:0;">
+                {% for co in results.affiliated_companies %}
+                <a href="{{ co.url }}" target="_blank" rel="noopener" class="co-similar-row">
+                    <div class="co-similar-avatar co-aff-avatar">{{ co.name[:2].upper() }}</div>
+                    <span class="co-similar-name">{{ co.name }}</span>
+                    <span class="co-similar-arrow">↗</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not results.similar_companies and not results.affiliated_companies and not results.about %}
+        <div class="co-panel">
+            <div class="co-panel-body" style="text-align:center;padding:2rem;">
+                <div style="font-size:2rem;margin-bottom:.5rem;">🔍</div>
+                <p style="color:var(--text-3);font-size:.88rem;">Limited data — LinkedIn may be restricting access.</p>
+                <a href="{{ results.linkedin_url }}" target="_blank" class="co-action-li" style="margin-top:.75rem;display:inline-flex;">Open on LinkedIn ↗</a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- ══ SECTION 2: HIRING INTELLIGENCE ════════════════════════ -->
+{% set h = results.hiring %}
+{% if h %}
+<div class="co-section-heading">
+    <span class="co-section-num">②</span>
+    <h2>Hiring Intelligence</h2>
+    <span class="co-section-source">Source: LinkedIn Jobs Page</span>
+</div>
+
+<div class="co-hiring-full">
+
+    <!-- Top bar: status + dept breakdown + work modes + seniority -->
+    <div class="co-hiring-overview">
+
+        <div class="co-hiring-status-box {% if h.is_hiring %}status-active{% else %}status-quiet{% endif %}">
+            <div class="co-hos-icon">{% if h.is_hiring %}🟢{% else %}⚪{% endif %}</div>
+            <div>
+                <div class="co-hos-label">Status</div>
+                <div class="co-hos-val">{% if h.is_hiring %}Actively Hiring{% else %}No Open Roles{% endif %}</div>
+                {% if h.total_jobs %}<div class="co-hos-count">{{ h.total_jobs }} open role{{ 's' if h.total_jobs != 1 }}</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Department breakdown -->
+        {% if h.dept_breakdown %}
+        <div class="co-hiring-chart-box">
+            <div class="co-hcb-title">📂 By Department</div>
+            {% for d in h.dept_breakdown %}
+            <div class="co-hbar-row">
+                <span class="co-hbar-label">{{ d.dept }}</span>
+                <div class="co-hbar-track">
+                    <div class="co-hbar-fill co-hbar-dept" style="width:{{ d.pct }}%"></div>
+                </div>
+                <span class="co-hbar-pct">{{ d.count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Work mode split -->
+        {% if h.work_modes %}
+        <div class="co-hiring-chart-box">
+            <div class="co-hcb-title">🏠 Work Mode</div>
+            {% for wm in h.work_modes %}
+            <div class="co-hbar-row">
+                <span class="co-hbar-label">{{ wm.mode }}</span>
+                <div class="co-hbar-track">
+                    <div class="co-hbar-fill co-hbar-mode-{{ wm.mode|lower }}" style="width:{{ [wm.pct,100]|min }}%"></div>
+                </div>
+                <span class="co-hbar-pct">{{ wm.pct }}%</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Seniority mix -->
+        {% if h.seniority_mix %}
+        <div class="co-hiring-chart-box">
+            <div class="co-hcb-title">🎯 Seniority Mix</div>
+            {% for s in h.seniority_mix %}
+            <div class="co-hbar-row">
+                <span class="co-hbar-label">{{ s.level }}</span>
+                <div class="co-hbar-track">
+                    <div class="co-hbar-fill co-hbar-sen" style="width:{{ [s.pct,100]|min }}%"></div>
+                </div>
+                <span class="co-hbar-pct">{{ s.count }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Job listings -->
+    {% if h.jobs %}
+    <div class="co-panel" style="margin-top:1rem;">
+        <div class="co-panel-head co-panel-head-hiring">
+            <span class="co-panel-icon">💼</span>
+            <h3>Open Roles</h3>
+            {% if h.jobs_url %}
+            <a href="{{ h.jobs_url }}" target="_blank" rel="noopener" class="co-hiring-all-link" style="margin-left:auto;font-size:.8rem;">View all on LinkedIn ↗</a>
+            {% endif %}
+        </div>
+        <div class="co-jobs-body">
+            {% for job in h.jobs %}
+            <div class="co-job-row">
+                <div class="co-job-dot {% if job.type and 'remote' in job.type|lower %}dot-remote{% elif job.type and 'contract' in job.type|lower %}dot-contract{% else %}dot-fulltime{% endif %}"></div>
+                <div class="co-job-content">
+                    <div class="co-job-head-row">
+                        {% if job.url %}<a href="{{ job.url }}" target="_blank" rel="noopener" class="co-job-name">{{ job.title }}</a>
+                        {% else %}<span class="co-job-name">{{ job.title }}</span>{% endif %}
+                        {% if job.type %}<span class="co-job-type-badge">{{ job.type }}</span>{% endif %}
+                    </div>
+                    <div class="co-job-details-row">
+                        {% if job.location %}<span class="co-job-detail">📍 {{ job.location }}</span>{% endif %}
+                        {% if job.posted  %}<span class="co-job-detail co-job-time">🕐 {{ job.posted }}</span>{% endif %}
+                    </div>
+                </div>
+                {% if job.url %}<a href="{{ job.url }}" target="_blank" rel="noopener" class="co-job-apply">Apply →</a>{% endif %}
+            </div>
+            {% endfor %}
+            {% if h.total_jobs and h.total_jobs > h.jobs|length %}
+            <a href="{{ h.jobs_url }}" target="_blank" rel="noopener" class="co-jobs-more-btn">
+                View {{ h.total_jobs - (h.jobs|length) }} more on LinkedIn ↗
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endif %}
+
+<!-- ══ SECTION 3: PEOPLE & EMPLOYEES ════════════════════════ -->
+{% set p = results.people %}
+{% if p and (p.top_skills or p.top_universities or p.top_companies or p.functions) %}
+<div class="co-section-heading">
+    <span class="co-section-num">③</span>
+    <h2>People &amp; Employees</h2>
+    <span class="co-section-source">Source: LinkedIn People Page</span>
+</div>
+
+<div class="co-people-grid">
+
+    {% if p.top_skills %}
+    <div class="co-panel">
+        <div class="co-panel-head co-panel-head-blue">
+            <span class="co-panel-icon">🧠</span><h3>Top Employee Skills</h3>
+        </div>
+        <div class="co-panel-body">
+            <div class="co-skill-bars">
+                {% for skill in p.top_skills %}
+                <div class="co-skill-pill" style="--idx:{{ loop.index }}">{{ skill }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if p.top_universities %}
+    <div class="co-panel">
+        <div class="co-panel-head co-panel-head-violet">
+            <span class="co-panel-icon">🎓</span><h3>Top Universities</h3>
+        </div>
+        <div class="co-panel-body" style="padding:0;">
+            {% for uni in p.top_universities %}
+            <div class="co-people-list-row">
+                <div class="co-people-list-num">{{ loop.index }}</div>
+                <span class="co-people-list-name">{{ uni }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if p.top_companies %}
+    <div class="co-panel">
+        <div class="co-panel-head co-panel-head-amber">
+            <span class="co-panel-icon">🏢</span><h3>Where Employees Came From</h3>
+        </div>
+        <div class="co-panel-body" style="padding:0;">
+            {% for co in p.top_companies %}
+            <div class="co-people-list-row">
+                <div class="co-people-list-num">{{ loop.index }}</div>
+                <span class="co-people-list-name">{{ co }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if p.functions %}
+    <div class="co-panel">
+        <div class="co-panel-head co-panel-head-slate">
+            <span class="co-panel-icon">📊</span><h3>Function Breakdown</h3>
+        </div>
+        <div class="co-panel-body">
+            {% for fn in p.functions %}
+            <div class="co-hbar-row">
+                <span class="co-hbar-label">{{ fn.function }}</span>
+                <div class="co-hbar-track">
+                    <div class="co-hbar-fill co-hbar-dept" style="width:{{ fn.pct|replace('%','') if fn.pct else '30' }}%"></div>
+                </div>
+                {% if fn.pct %}<span class="co-hbar-pct">{{ fn.pct }}</span>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endif %}
+
+<!-- ══ SECTION 4: DATA RELIABILITY SCORECARD ════════════════ -->
+<div class="co-section-heading">
+    <span class="co-section-num">④</span>
+    <h2>Data Reliability Scorecard</h2>
+    <span class="co-section-source">How fresh &amp; reliable each data point is</span>
+</div>
+
+<div class="co-reliability-card">
+    <table class="co-rel-table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Source</th>
+                <th>Reliability</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Stock Ticker</td>
+                <td>Company page meta / JSON-LD</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ results.ticker or '—' }}</td>
+            </tr>
+            <tr>
+                <td>Similar Companies</td>
+                <td>Company page sidebar</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ results.similar_companies|length }} found</td>
+            </tr>
+            <tr>
+                <td>Top Employee Skills</td>
+                <td>/about page structured data</td>
+                <td><span class="co-rel-badge co-rel-med">⚡ Medium</span></td>
+                <td class="co-rel-status">{{ (results.people.top_skills|length) if results.people else 0 }} found</td>
+            </tr>
+            <tr>
+                <td>Department Hiring Breakdown</td>
+                <td>Jobs page (aggregate titles)</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ (results.hiring.dept_breakdown|length) if results.hiring else 0 }} depts</td>
+            </tr>
+            <tr>
+                <td>Open Job Roles</td>
+                <td>LinkedIn Jobs page</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ results.hiring.total_jobs or 0 }} roles</td>
+            </tr>
+            <tr>
+                <td>Work Mode Split</td>
+                <td>Jobs page (inferred from titles)</td>
+                <td><span class="co-rel-badge co-rel-med">⚡ Medium</span></td>
+                <td class="co-rel-status">{{ (results.hiring.work_modes|length) if results.hiring else 0 }} modes</td>
+            </tr>
+            <tr>
+                <td>Employee Count</td>
+                <td>Company page JSON-LD</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ results.employee_count or '—' }}</td>
+            </tr>
+            <tr>
+                <td>Top Universities</td>
+                <td>LinkedIn People page</td>
+                <td><span class="co-rel-badge co-rel-med">⚡ Medium</span></td>
+                <td class="co-rel-status">{{ (results.people.top_universities|length) if results.people else 0 }} found</td>
+            </tr>
+            <tr>
+                <td>Where Employees Came From</td>
+                <td>LinkedIn People page</td>
+                <td><span class="co-rel-badge co-rel-med">⚡ Medium</span></td>
+                <td class="co-rel-status">{{ (results.people.top_companies|length) if results.people else 0 }} found</td>
+            </tr>
+            <tr>
+                <td>Affiliated Companies</td>
+                <td>Company page sidebar</td>
+                <td><span class="co-rel-badge co-rel-high">✅ High</span></td>
+                <td class="co-rel-status">{{ results.affiliated_companies|length }} found</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="co-rel-note">
+        ⚡ Medium reliability means the data exists on LinkedIn but may require a login to render fully.
+        ✅ High reliability means it is embedded in page meta / JSON-LD and always visible publicly.
+    </p>
+</div>
+
+{% endif %}<!-- /results -->
+</div><!-- /.main-content -->
+
+<!-- ══════════════════════════════════════════════════ JS ══ -->
+<script>
+(function () {
+    const input=document.getElementById('co-company'),dropdown=document.getElementById('co-dropdown'),
+          slugField=document.getElementById('co-slug'),submitBtn=document.getElementById('co-submit-btn'),
+          form=document.getElementById('co-form');
+    if(!input)return;
+    let timer=null,activeIdx=-1,sugs=[];
+    async function fetchSugs(q){if(q.length<2){hide();return;}try{const r=await fetch(`/api/company-suggest?q=${encodeURIComponent(q)}`);sugs=await r.json();render(sugs,q);}catch{hide();}}
+    function render(items,q){if(!items?.length){hide();return;}dropdown.innerHTML='';activeIdx=-1;items.forEach((item)=>{const d=document.createElement('div');d.className='co-suggestion-item';const safe=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const hl=item.name.replace(new RegExp(`(${safe})`,'gi'),'<mark class="co-highlight">$1</mark>');d.innerHTML=`<div class="co-sug-logo">${item.logo?`<img src="${item.logo}" alt="" onerror="this.style.display='none'">`:`<div class="co-sug-logo-placeholder">${item.name.slice(0,2).toUpperCase()}</div>`}</div><div class="co-sug-info"><div class="co-sug-name">${hl}</div>${item.tagline?`<div class="co-sug-tagline">${item.tagline}</div>`:''}</div><span class="co-sug-arrow">→</span>`;d.addEventListener('mousedown',e=>{e.preventDefault();pick(item);});dropdown.appendChild(d);});dropdown.classList.add('open');}
+    function pick(item){input.value=item.name;slugField.value=item.slug;hide();}
+    function hide(){dropdown.classList.remove('open');dropdown.innerHTML='';activeIdx=-1;}
+    input.addEventListener('keydown',e=>{const els=dropdown.querySelectorAll('.co-suggestion-item');if(!els.length)return;if(e.key==='ArrowDown'){e.preventDefault();activeIdx=Math.min(activeIdx+1,els.length-1);upd(els);}else if(e.key==='ArrowUp'){e.preventDefault();activeIdx=Math.max(activeIdx-1,-1);upd(els);}else if(e.key==='Enter'&&activeIdx>=0){e.preventDefault();pick(sugs[activeIdx]);}else if(e.key==='Escape')hide();});
+    function upd(els){els.forEach((el,i)=>{el.classList.toggle('active',i===activeIdx);if(i===activeIdx)el.scrollIntoView({block:'nearest'});});}
+    input.addEventListener('input',()=>{slugField.value='';clearTimeout(timer);timer=setTimeout(()=>fetchSugs(input.value.trim()),260);});
+    document.addEventListener('click',e=>{if(!e.target.closest('.co-hero-input-wrap,.co-autocomplete-container'))hide();});
+    form?.addEventListener('submit',()=>{if(submitBtn){submitBtn.textContent='⏳ Fetching…';submitBtn.disabled=true;}});
+})();
+</script>
+{% endblock %}

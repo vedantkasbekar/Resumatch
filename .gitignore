@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+instance/site.db
+Gemini_API
+*.egg-info/
+.idea/

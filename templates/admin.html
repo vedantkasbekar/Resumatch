@@ -1,0 +1,143 @@
+{% extends '_layout.html' %}
+
+{% block content %}
+<div class="admin-portal">
+    <h1 class="admin-title">⚙️ Admin Portal</h1>
+
+    <nav class="admin-tabs">
+        <a href="{{ url_for('admin_portal', tab='dashboard') }}"
+           class="tab-link {% if active_tab == 'dashboard' %}active{% endif %}">
+           📈 Dashboard
+        </a>
+        <a href="{{ url_for('admin_portal', tab='logs') }}"
+           class="tab-link {% if active_tab == 'logs' %}active{% endif %}">
+           📋 Analysis Logs
+        </a>
+    </nav>
+
+    <div class="tab-content">
+
+        {% if active_tab == 'dashboard' %}
+            <h2 class="tab-header">Portal Analytics</h2>
+
+            <div class="stat-card-grid">
+                <div class="stat-card">
+                    <h3>Total Analyses</h3>
+                    <p class="stat-number">{{ stats.total_analyses }}</p>
+                </div>
+                <div class="stat-card" style="border-top-color: #16a34a;">
+                    <h3>Average Score</h3>
+                    <p class="stat-number">{{ stats.avg_score }}%</p>
+                </div>
+                <div class="stat-card" style="border-top-color: var(--rec-primary);">
+                    <h3>Recruiter Analyses</h3>
+                    <p class="stat-number">{{ stats.recruiter_count }}</p>
+                </div>
+                <div class="stat-card" style="border-top-color: var(--nlp-primary);">
+                    <h3>Job Seeker Analyses</h3>
+                    <p class="stat-number">{{ stats.seeker_count }}</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-section">
+                    <h3>🏆 Top 10 Matched Skills</h3>
+                    {% if common_skills %}
+                        <ol class="skill-list">
+                            {% for skill, count in common_skills %}
+                                <li class="skill-list-item">
+                                    <strong>{{ skill }}</strong>
+                                    <span>{{ count }} times</span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% else %}
+                        <p style="color:var(--text-3); font-size:0.9rem;">No skill data available yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>🕑 Recent Analyses</h3>
+                    {% if recent_logs %}
+                        <table class="admin-log-table mini-table">
+                            <thead>
+                                <tr>
+                                    <th>File</th>
+                                    <th>Score</th>
+                                    <th>Role</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in recent_logs %}
+                                    <tr>
+                                        <td>{{ log.filename | truncate(22) }}</td>
+                                        <td><span class="score-badge" style="--score: {{ log.match_score }}%">{{ log.match_score }}%</span></td>
+                                        <td>{{ log.user_role }}</td>
+                                        <td style="white-space:nowrap;">{{ log.timestamp.strftime('%d %b %H:%M') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p style="color:var(--text-3); font-size:0.9rem;">No analyses performed yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        {% elif active_tab == 'logs' %}
+            <h2 class="tab-header">Full Analysis Log</h2>
+            <div class="table-container">
+                <table class="admin-log-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Role</th>
+                            <th>Filename</th>
+                            <th>Score</th>
+                            <th>JD Snippet</th>
+                            <th>Matched Skills</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs_pagination.items %}
+                            <tr>
+                                <td class="nowrap">{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td class="nowrap">
+                                    {% if log.user_role == 'Recruiter' %}
+                                        <span style="color: var(--rec-primary); font-weight:600;">{{ log.user_role }}</span>
+                                    {% else %}
+                                        <span style="color: var(--seeker-primary); font-weight:600;">{{ log.user_role }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.filename }}</td>
+                                <td><span class="score-badge" style="--score: {{ log.match_score }}%">{{ log.match_score }}%</span></td>
+                                <td style="font-size:0.85rem; color: var(--text-2);">{{ log.job_description_snippet }}</td>
+                                <td>
+                                    {% set skills = log.matched_skills_json | fromjson %}
+                                    <div style="font-size:0.82rem; color: var(--text-2);">{{ skills | join(', ') | truncate(60) }}</div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding: 2rem; color: var(--text-3);">No analyses found in the database.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                {% if logs_pagination.has_prev %}
+                    <a href="{{ url_for('admin_portal', tab='logs', page=logs_pagination.prev_num) }}">&laquo; Previous</a>
+                {% endif %}
+                <span>Page {{ logs_pagination.page }} of {{ logs_pagination.pages }}</span>
+                {% if logs_pagination.has_next %}
+                    <a href="{{ url_for('admin_portal', tab='logs', page=logs_pagination.next_num) }}">Next &raquo;</a>
+                {% endif %}
+            </div>
+
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

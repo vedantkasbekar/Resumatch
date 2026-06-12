@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Evaluator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="{{ url_for('index') }}">📊 ATS Resume Evaluator</a>
+            </div>
+
+            <div class="header-tabs">
+                <a href="{{ url_for('index', tab='seeker') }}"
+                   class="header-tab-link {% if active_page == 'seeker' %}active{% endif %}">
+                   🧑‍💼 Job Seeker
+                </a>
+                <a href="{{ url_for('index', tab='recruiter') }}"
+                   class="header-tab-link {% if active_page == 'recruiter' %}active{% endif %}">
+                   👥 Recruiter
+                </a>
+                <a href="{{ url_for('nlp_version') }}"
+                   class="header-tab-link {% if active_page == 'nlp_version' %}active{% endif %}">
+                   🧠 NLP Version
+                </a>
+                <a href="{{ url_for('create_resume') }}"
+                   class="header-tab-link {% if active_page == 'create_resume' %}active{% endif %}">
+                   ✍️ Create Resume
+                </a>
+                <a href="{{ url_for('company_analysis') }}"
+                   class="header-tab-link {% if active_page == 'company_analysis' %}active{% endif %}">
+                   🏢 Company Analysis
+                </a>
+            </div>
+
+            <div class="nav-links">
+                <div class="settings-container">
+                    <button id="settings-btn" class="settings-icon-btn" title="Settings">⚙️</button>
+                    <div id="settings-popup" class="settings-popup">
+                        <h4>Display Settings</h4>
+                        <div class="setting-option">
+                            <label for="font-size">Font Size</label>
+                            <select id="font-size" name="font-size">
+                                <option value="small">Small</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="large">Large</option>
+                            </select>
+                        </div>
+                        <div class="setting-option">
+                            <label>Theme</label>
+                            <div class="theme-colors">
+                                <span class="color-swatch" style="background:#2563eb;" title="Blue"></span>
+                                <span class="color-swatch" style="background:#16a34a;" title="Green"></span>
+                                <span class="color-swatch" style="background:#6d28d9;" title="Purple"></span>
+                                <span class="color-swatch" style="background:#1f2937;" title="Dark"></span>
+                            </div>
+                        </div>
+                        <a href="#" class="reset-settings">Reset to Default</a>
+                    </div>
+                </div>
+
+                {% if session.is_admin %}
+                    <a href="{{ url_for('admin_portal') }}">Admin Portal</a>
+                    <a href="{{ url_for('logout') }}" class="nav-button">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-button">Admin Login</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-wrapper">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 ATS Resume Evaluator</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsPopup = document.getElementById('settings-popup');
+        if (settingsBtn) {
+            settingsBtn.addEventListener('click', function(event) {
+                event.stopPropagation();
+                settingsPopup.classList.toggle('show');
+            });
+        }
+        window.addEventListener('click', function(event) {
+            if (settingsPopup && settingsPopup.classList.contains('show') && !settingsPopup.contains(event.target)) {
+                settingsPopup.classList.remove('show');
+            }
+        });
+    });
+    </script>
+</body>
+</html>

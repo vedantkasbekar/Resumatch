@@ -1,0 +1,620 @@
+{% extends '_layout.html' %}
+
+{% block content %}
+<div class="main-content">
+
+    {% if not results %}
+
+        {% if active_tab == 'seeker' %}
+        <!-- ===== JOB SEEKER HERO ===== -->
+        <div class="page-hero seeker-hero">
+            <div class="hero-icon-bg">🧑‍💼</div>
+            <div class="hero-text">
+                <h1 class="title seeker-title">Improve Your Resume</h1>
+                <p class="subtitle">Get a personalised AI report — see how well your resume fits the role, what's missing, and exactly how to strengthen it.</p>
+            </div>
+        </div>
+        {% else %}
+        <!-- ===== RECRUITER HERO ===== -->
+        <div class="page-hero recruiter-hero">
+            <div class="hero-icon-bg">👥</div>
+            <div class="hero-text">
+                <h1 class="title recruiter-title">Screen Candidates Fast</h1>
+                <p class="subtitle">Upload multiple resumes, rank them instantly by fit, and export the shortlist — all in one batch run.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="tab-content-container">
+
+            <!-- JOB SEEKER PANE -->
+            <div id="seeker-tab-content" class="tab-pane {% if active_tab == 'seeker' %}active{% endif %} seeker-pane">
+
+                <div class="pane-inner">
+                    <div class="pane-left">
+                        <h2 class="tab-pane-title seeker-color">Job Seeker Analysis</h2>
+                        <p class="tab-pane-desc">Paste the job description you're applying for and upload your resume. Our AI will score your match, flag missing keywords, and give you actionable tips.</p>
+
+                        <div class="left-api-key-group seeker-api-group">
+                            <label for="gemini_key_seeker" class="left-api-label">
+                                🔑 Gemini API Key
+                                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="get-key-link seeker-key-link">Get free key ↗</a>
+                            </label>
+                            <div class="api-key-input-wrap">
+                                <input type="password" id="gemini_key_seeker" name="gemini_api_key_left"
+                                       placeholder="Paste your key here…"
+                                       class="api-key-input" autocomplete="off">
+                                <button type="button" class="api-key-toggle" data-target="gemini_key_seeker" title="Show/hide key">👁</button>
+                            </div>
+                            <p class="api-key-hint">Saved in browser · only sent to Google</p>
+                        </div>
+
+                        <div class="how-it-works seeker-how">
+                            <div class="hiw-step">
+                                <span class="hiw-num seeker-num">1</span>
+                                <span>Paste the job description</span>
+                            </div>
+                            <div class="hiw-step">
+                                <span class="hiw-num seeker-num">2</span>
+                                <span>Upload your resume (PDF or DOCX)</span>
+                            </div>
+                            <div class="hiw-step">
+                                <span class="hiw-num seeker-num">3</span>
+                                <span>Get your match score &amp; improvement tips</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pane-right">
+                        <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" class="analysis-form seeker-form">
+                            <input type="hidden" name="user_role" value="Job Seeker">
+                            <div class="form-group">
+                                <label for="job_desc_seeker">🧾 Job Description</label>
+                                <textarea id="job_desc_seeker" name="job_desc" rows="9" placeholder="Paste the full job description here…"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="resume_seeker">📄 Your Resume</label>
+                                <div class="file-drop-zone seeker-drop" id="seeker-drop">
+                                    <input type="file" id="resume_seeker" name="resumes" accept=".pdf,.docx" class="file-input-hidden">
+                                    <label for="resume_seeker" class="file-drop-label">
+                                        <span class="file-drop-icon">⬆️</span>
+                                        <span class="file-drop-text">Click or drag &amp; drop your resume</span>
+                                        <span class="file-drop-hint">.pdf or .docx · single file</span>
+                                    </label>
+                                    <p class="file-chosen-name seeker-filename" id="seeker-filename"></p>
+                                </div>
+                            </div>
+                            <button type="submit" class="button-primary seeker-btn">🚀 Analyse My Resume</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECRUITER PANE -->
+            <div id="recruiter-tab-content" class="tab-pane {% if active_tab == 'recruiter' %}active{% endif %} recruiter-pane">
+
+                <div class="pane-inner">
+                    <div class="pane-left">
+                        <h2 class="tab-pane-title recruiter-color">Recruiter Batch Screening</h2>
+                        <p class="tab-pane-desc">Upload up to 20 resumes at once. Candidates are automatically ranked from highest to lowest match so your shortlist is ready in seconds.</p>
+
+                        <div class="left-api-key-group recruiter-api-group">
+                            <label for="gemini_key_recruiter" class="left-api-label">
+                                🔑 Gemini API Key
+                                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="get-key-link recruiter-key-link">Get free key ↗</a>
+                            </label>
+                            <div class="api-key-input-wrap">
+                                <input type="password" id="gemini_key_recruiter" name="gemini_api_key_left"
+                                       placeholder="Paste your key here…"
+                                       class="api-key-input" autocomplete="off">
+                                <button type="button" class="api-key-toggle" data-target="gemini_key_recruiter" title="Show/hide key">👁</button>
+                            </div>
+                            <p class="api-key-hint">Saved in browser · only sent to Google</p>
+                        </div>
+
+                        <div class="how-it-works recruiter-how">
+                            <div class="hiw-step">
+                                <span class="hiw-num recruiter-num">1</span>
+                                <span>Paste the job description for the role</span>
+                            </div>
+                            <div class="hiw-step">
+                                <span class="hiw-num recruiter-num">2</span>
+                                <span>Upload all candidate resumes at once</span>
+                            </div>
+                            <div class="hiw-step">
+                                <span class="hiw-num recruiter-num">3</span>
+                                <span>Review ranked results &amp; export CSV</span>
+                            </div>
+                        </div>
+
+                        <div class="recruiter-features">
+                            <div class="rec-feature">
+                                <span>📊</span>
+                                <span>Ranked by fit score</span>
+                            </div>
+                            <div class="rec-feature">
+                                <span>📋</span>
+                                <span>Batch skill summary</span>
+                            </div>
+                            <div class="rec-feature">
+                                <span>⬇️</span>
+                                <span>CSV export</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pane-right">
+                        <form action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data" class="analysis-form recruiter-form">
+                            <input type="hidden" name="user_role" value="Recruiter">
+                            <div class="form-group">
+                                <label for="job_desc_recruiter">🧾 Job Description</label>
+                                <textarea id="job_desc_recruiter" name="job_desc" rows="9" placeholder="Paste the job description for the open role…"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="resumes_recruiter">📂 Candidate Resumes</label>
+                                <div class="file-drop-zone recruiter-drop" id="recruiter-drop">
+                                    <input type="file" id="resumes_recruiter" name="resumes" multiple accept=".pdf,.docx" class="file-input-hidden">
+                                    <label for="resumes_recruiter" class="file-drop-label">
+                                        <span class="file-drop-icon">⬆️</span>
+                                        <span class="file-drop-text">Click or drag &amp; drop resumes</span>
+                                        <span class="file-drop-hint">.pdf or .docx · add more files anytime</span>
+                                    </label>
+                                </div>
+                                <!-- Accumulated file list -->
+                                <div id="recruiter-file-list" style="margin-top:0.6rem; display:none;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.4rem;">
+                                        <span id="recruiter-file-count" style="font-size:0.85rem; font-weight:600; color:var(--rec-primary);"></span>
+                                        <button type="button" id="recruiter-clear-all" style="font-size:0.75rem; color:#ef4444; background:none; border:none; cursor:pointer; padding:0;">✕ Clear all</button>
+                                    </div>
+                                    <ul id="recruiter-file-items" style="list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.3rem;"></ul>
+                                </div>
+                            </div>
+                            <button type="submit" class="button-primary recruiter-btn">📊 Screen Batch</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+    <!-- ===================== RESULTS ===================== -->
+        <div class="results-page">
+
+            {% if user_role == 'Job Seeker' %}
+                {% set r = results[0] %}
+
+                <div class="results-header seeker-results-header">
+                    <a href="{{ url_for('index', tab='seeker') }}" class="back-link seeker-back">&laquo; New Analysis</a>
+                    <div>
+                        <h1 class="results-title">Your Resume Report</h1>
+                        <p class="results-subtitle">Analysis for <strong>{{ r.filename }}</strong></p>
+                    </div>
+                </div>
+
+                <div class="seeker-report-card">
+
+                    <div class="seeker-top-grid">
+                        <div class="stat-box chart-box">
+                            <h3>Match Score</h3>
+                            <div class="chart-container-donut">
+                                <canvas id="scoreChart"></canvas>
+                                <div class="chart-center-text seeker-score-text">{{ r.score }}%</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-box">
+                            <h3>Readability</h3>
+                            <div class="stat-big-number seeker-color">{{ r.readability }}</div>
+                            <p class="stat-desc">Flesch-Kincaid Score<br>60+ is easy to read ✅</p>
+                        </div>
+
+                        <div class="stat-box chart-box">
+                            <h3>Keyword Breakdown</h3>
+                            <div class="chart-container-bar">
+                                <canvas id="skillsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seeker-section">
+                        <h2><span class="icon">🤖</span> AI Candidate Summary</h2>
+                        <p class="summary-text">{{ r.summary }}</p>
+                    </div>
+
+                    <div class="seeker-section seeker-highlight-section">
+                        <h2><span class="icon">💡</span> How to Improve Your Resume</h2>
+                        <ul class="recommendations-list seeker-recs">
+                            {% for rec in r.recommendations_list %}
+                                <li><span class="rec-bullet seeker-rec-bullet">→</span> {{ rec }}.</li>
+                            {% else %}
+                                <li>No specific recommendations provided.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="seeker-section">
+                        <h2><span class="icon">🔑</span> Keyword &amp; Skill Match</h2>
+                        <div class="skills-grid">
+                            <div>
+                                <h3 class="skills-subhead matched-head">✅ Matched Skills ({{ r.skills.keys() | list | length }})</h3>
+                                <div class="skill-tags">
+                                    {% if r.skills %}
+                                        {% for skill in r.skills.keys() %}
+                                            <span class="skill-tag matched">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p>No matched skills found.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="skills-subhead missing-head">❌ Missing Keywords ({{ r.missing_keywords | length }})</h3>
+                                <div class="skill-tags">
+                                    {% if r.missing_keywords %}
+                                        {% for skill in r.missing_keywords %}
+                                            <span class="skill-tag missing">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p>No missing keywords. Great job! 🎉</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seeker-section">
+                        <h2><span class="icon">📋</span> Resume Quality Checklist</h2>
+                        <p class="section-hint">Rule-based checks that ATS systems often look for.</p>
+                        <ul class="rules-list">
+                            {% for param, passed in r.rule_check.items() %}
+                                <li class="{{ 'rule-pass' if passed else 'rule-fail' }}">
+                                    <span class="rule-icon">{{ '✅' if passed else '❌' }}</span>
+                                    <span>{{ param }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const score = {{ r.score }};
+                        const matchedCount = {{ r.skills.keys() | list | length }};
+                        const missingCount = {{ r.missing_keywords | length }};
+
+                        new Chart(document.getElementById('scoreChart'), {
+                            type: 'doughnut',
+                            data: {
+                                datasets: [{
+                                    data: [score, 100 - score],
+                                    backgroundColor: ['#2563eb', '#e0e7ff'],
+                                    borderColor: ['#2563eb', '#e0e7ff'],
+                                    borderWidth: 1
+                                }]
+                            },
+                            options: {
+                                responsive: true, maintainAspectRatio: false, cutout: '72%',
+                                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                            }
+                        });
+
+                        new Chart(document.getElementById('skillsChart'), {
+                            type: 'bar',
+                            data: {
+                                labels: ['Matched', 'Missing'],
+                                datasets: [{
+                                    label: 'Count',
+                                    data: [matchedCount, missingCount],
+                                    backgroundColor: ['#bbf7d0', '#fecaca'],
+                                    borderColor: ['#16a34a', '#dc2626'],
+                                    borderWidth: 2, borderRadius: 4
+                                }]
+                            },
+                            options: {
+                                responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                                plugins: { legend: { display: false } },
+                                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                            }
+                        });
+                    });
+                </script>
+
+            {% elif user_role == 'Recruiter' %}
+
+                <div class="results-header recruiter-results-header">
+                    <a href="{{ url_for('index', tab='recruiter') }}" class="back-link recruiter-back">&laquo; New Batch</a>
+                    <div>
+                        <h1 class="results-title">Recruiter Batch Report</h1>
+                        <p class="results-subtitle">Screened <strong>{{ results | length }}</strong> resume{{ 's' if results | length != 1 }} — ranked by match score.</p>
+                    </div>
+                </div>
+
+                <!-- Recruiter Summary Bar -->
+                <div class="recruiter-summary-bar">
+                    <div class="rsb-stat">
+                        <span class="rsb-num">{{ results | length }}</span>
+                        <span class="rsb-label">Candidates</span>
+                    </div>
+                    <div class="rsb-stat">
+                        <span class="rsb-num">{{ results[0].score if results else 0 }}%</span>
+                        <span class="rsb-label">Top Score</span>
+                    </div>
+                    <div class="rsb-stat">
+                        <span class="rsb-num recruiter-color">{{ (results | sum(attribute='score') / results | length) | round(0) | int if results else 0 }}%</span>
+                        <span class="rsb-label">Avg Score</span>
+                    </div>
+                    <div class="rsb-export">
+                        <a href="{{ url_for('download_csv') }}" class="button-secondary recruiter-csv-btn">
+                            ⬇️ Export CSV
+                        </a>
+                    </div>
+                </div>
+
+                <div class="recruiter-two-col">
+                    <!-- Common Skills Panel -->
+                    <div class="recruiter-panel common-skills-panel">
+                        <h3 class="panel-title recruiter-color">🏆 Top Skills in This Batch</h3>
+                        {% if common_batch_skills %}
+                            <ol class="batch-skill-list">
+                                {% for skill, count in common_batch_skills %}
+                                    <li class="batch-skill-item">
+                                        <span class="batch-skill-name">{{ skill }}</span>
+                                        <span class="batch-skill-count recruiter-badge">{{ count }} candidate{{ 's' if count != 1 }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <p class="empty-note">No common skills found in this batch.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Candidate Ranking -->
+                    <div class="recruiter-panel candidates-panel">
+                        <h3 class="panel-title recruiter-color">📋 Ranked Candidates</h3>
+                        <div class="recruiter-results-list">
+                            {% for r in results %}
+                                <div class="result-card recruiter-card" data-rank="{{ loop.index }}">
+                                    <div class="card-header">
+                                        <div class="card-rank">
+                                            <span class="rank-badge {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% endif %}">
+                                                #{{ loop.index }}
+                                            </span>
+                                        </div>
+                                        <div class="card-info">
+                                            <h4 class="card-filename">{{ r.filename }}</h4>
+                                            <p class="card-summary-preview">{{ r.summary[:120] }}{% if r.summary | length > 120 %}…{% endif %}</p>
+                                        </div>
+                                        <div class="card-score-wrap">
+                                            <span class="score-badge large-badge" style="--score: {{ r.score }}%">{{ r.score }}%</span>
+                                        </div>
+                                    </div>
+                                    <details class="card-details">
+                                        <summary class="recruiter-summary-toggle">View full report ▾</summary>
+                                        <div class="details-grid">
+                                            <div class="detail-block">
+                                                <strong>Full Candidate Summary</strong>
+                                                <p class="summary-text">{{ r.summary }}</p>
+                                            </div>
+                                            <div class="detail-block">
+                                                <strong>Recruiter Notes &amp; Gaps</strong>
+                                                <ul class="recommendations-list small recruiter-recs">
+                                                    {% for rec in r.recommendations_list %}
+                                                        <li>{{ rec }}.</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                            <div class="detail-block">
+                                                <strong>Matched Skills</strong>
+                                                <div class="skill-tags">
+                                                    {% for skill in r.skills.keys() %}
+                                                        <span class="skill-tag matched">{{ skill }}</span>
+                                                    {% else %}
+                                                        <span class="empty-note">None found</span>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            <div class="detail-block">
+                                                <strong>Missing Keywords</strong>
+                                                <div class="skill-tags">
+                                                    {% for skill in r.missing_keywords %}
+                                                        <span class="skill-tag missing">{{ skill }}</span>
+                                                    {% else %}
+                                                        <span class="empty-note">None — strong match ✅</span>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </details>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- Gemini API Key: localStorage + show/hide + inject into form on submit ---
+    const LS_KEY = 'gemini_api_key_ats';
+
+    ['gemini_key_seeker', 'gemini_key_recruiter'].forEach(function(id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+        // Restore saved key
+        const saved = localStorage.getItem(LS_KEY);
+        if (saved) input.value = saved;
+        // Persist on change + keep both in sync
+        input.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val) localStorage.setItem(LS_KEY, val);
+            else localStorage.removeItem(LS_KEY);
+            // sync the other field
+            const otherId = id === 'gemini_key_seeker' ? 'gemini_key_recruiter' : 'gemini_key_seeker';
+            const other = document.getElementById(otherId);
+            if (other) other.value = this.value;
+        });
+    });
+
+    // Show/hide toggles
+    document.querySelectorAll('.api-key-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const target = document.getElementById(this.dataset.target);
+            if (!target) return;
+            if (target.type === 'password') { target.type = 'text'; this.textContent = '🙈'; }
+            else { target.type = 'password'; this.textContent = '👁'; }
+        });
+    });
+
+    // Inject left-pane key into seeker form before submit (field is outside <form>)
+    const seekerForm = document.querySelector('.seeker-form');
+    if (seekerForm) {
+        seekerForm.addEventListener('submit', function() {
+            const keyVal = (document.getElementById('gemini_key_seeker') || {}).value || '';
+            let hidden = this.querySelector('input[name="gemini_api_key"]');
+            if (!hidden) {
+                hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'gemini_api_key';
+                this.appendChild(hidden);
+            }
+            hidden.value = keyVal;
+        });
+    }
+
+    // --- File input display ---
+    const seekerInput = document.getElementById('resume_seeker');
+    const seekerFilename = document.getElementById('seeker-filename');
+    if (seekerInput && seekerFilename) {
+        seekerInput.addEventListener('change', function() {
+            seekerFilename.textContent = this.files.length ? '📄 ' + this.files[0].name : '';
+        });
+    }
+
+    const recruiterInput = document.getElementById('resumes_recruiter');
+    const recruiterFileList = document.getElementById('recruiter-file-list');
+    const recruiterFileItems = document.getElementById('recruiter-file-items');
+    const recruiterFileCount = document.getElementById('recruiter-file-count');
+    const recruiterClearAll = document.getElementById('recruiter-clear-all');
+    const recruiterForm = document.querySelector('.recruiter-form');
+    const recruiterSubmitBtn = recruiterForm ? recruiterForm.querySelector('button[type="submit"]') : null;
+
+    if (recruiterInput && recruiterForm) {
+        // Plain array — persists across multiple picks, survives input reset
+        let storedFiles = [];
+
+        function renderFileList() {
+            recruiterFileItems.innerHTML = '';
+            if (storedFiles.length === 0) {
+                recruiterFileList.style.display = 'none';
+                return;
+            }
+            recruiterFileList.style.display = 'block';
+            recruiterFileCount.textContent = '\uD83D\uDCC2 ' + storedFiles.length + ' file' + (storedFiles.length !== 1 ? 's' : '') + ' queued';
+
+            storedFiles.forEach(function(file, idx) {
+                const li = document.createElement('li');
+                li.style.cssText = 'display:flex;align-items:center;justify-content:space-between;background:#fef9ec;border:1px solid #fde68a;border-radius:6px;padding:0.3rem 0.65rem;font-size:0.82rem;';
+                li.innerHTML = '<span>\uD83D\uDCC4 ' + file.name + '</span>'
+                    + '<button type="button" data-idx="' + idx + '" style="background:none;border:none;cursor:pointer;color:#ef4444;font-size:0.9rem;padding:0 0 0 0.5rem;" title="Remove">\u2715</button>';
+                recruiterFileItems.appendChild(li);
+            });
+
+            recruiterFileItems.querySelectorAll('button[data-idx]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    storedFiles.splice(parseInt(this.dataset.idx), 1);
+                    renderFileList();
+                });
+            });
+        }
+
+        function addFiles(fileList) {
+            Array.from(fileList).forEach(function(file) {
+                const isDupe = storedFiles.some(function(f) { return f.name === file.name && f.size === file.size; });
+                if (!isDupe) storedFiles.push(file);
+            });
+            recruiterInput.value = ''; // reset so same file can be re-added after removal
+            renderFileList();
+        }
+
+        recruiterInput.addEventListener('change', function() {
+            addFiles(this.files);
+        });
+
+        // Drag-and-drop
+        const recruiterDrop = document.getElementById('recruiter-drop');
+        if (recruiterDrop) {
+            recruiterDrop.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderStyle = 'solid';
+            });
+            recruiterDrop.addEventListener('dragleave', function() {
+                this.style.borderStyle = '';
+            });
+            recruiterDrop.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderStyle = '';
+                const valid = Array.from(e.dataTransfer.files).filter(function(f) {
+                    return f.name.match(/\.(pdf|docx)$/i);
+                });
+                addFiles(valid);
+            });
+        }
+
+        if (recruiterClearAll) {
+            recruiterClearAll.addEventListener('click', function() {
+                storedFiles = [];
+                renderFileList();
+            });
+        }
+
+        // Intercept submit — build FormData manually so all storedFiles are included
+        recruiterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (storedFiles.length === 0) {
+                alert('Please add at least one resume before screening.');
+                return;
+            }
+
+            const fd = new FormData(recruiterForm);
+            fd.delete('resumes'); // remove empty browser-native entry
+            storedFiles.forEach(function(f) { fd.append('resumes', f); });
+            // Inject API key from left-pane input (it lives outside the <form>)
+            const apiKeyVal = (document.getElementById('gemini_key_recruiter') || {}).value || '';
+            fd.set('gemini_api_key', apiKeyVal);
+
+            if (recruiterSubmitBtn) {
+                recruiterSubmitBtn.disabled = true;
+                recruiterSubmitBtn.textContent = '\u23F3 Screening\u2026';
+            }
+
+            fetch(recruiterForm.action, { method: 'POST', body: fd })
+                .then(function(res) {
+                    return res.text();
+                })
+                .then(function(html) {
+                    // Replace the entire page with the rendered results HTML
+                    document.open();
+                    document.write(html);
+                    document.close();
+                    // Update browser URL bar to reflect the results page
+                    window.history.pushState({}, '', '/analyze');
+                })
+                .catch(function(err) {
+                    console.error('Submit error:', err);
+                    if (recruiterSubmitBtn) {
+                        recruiterSubmitBtn.disabled = false;
+                        recruiterSubmitBtn.textContent = '\uD83D\uDCCA Screen Batch';
+                    }
+                    alert('Something went wrong. Please try again.');
+                });
+        });
+    }
+});
+</script>
+{% endblock %}

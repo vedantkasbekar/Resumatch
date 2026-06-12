@@ -1,0 +1,494 @@
+{% extends '_layout.html' %}
+
+{% block content %}
+<div class="builder-container">
+
+    <div class="builder-header">
+        <div class="builder-header-left">
+            <h3>AI Resume Builder</h3>
+            <div class="form-group-inline">
+                <label for="template-select">Template:</label>
+                <select id="template-select">
+                    <option value="ats-classic" selected>ATS Classic</option>
+                    <option value="modern">Modern</option>
+                </select>
+            </div>
+        </div>
+        <div class="builder-header-right">
+            <div class="download-btn-group">
+                <button id="download-btn" class="button-primary">⬇️ Download</button>
+                <div id="download-options" class="download-options">
+                    <a href="#" id="download-pdf">As PDF</a>
+                    <a href="#" id="download-docx">As Word (.docx)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="builder-layout">
+
+        <aside class="builder-sidebar">
+            <h4>Add Sections</h4>
+            <p>Click to add or edit sections. Your changes will appear on the resume preview instantly.</p>
+            <ul class="section-list">
+                <li class="section-item" data-modal-target="#modal-personal-info">
+                    <span class="section-icon">👤</span>
+                    <span class="section-name">Personal Info</span>
+                </li>
+                <li class="section-item" data-modal-target="#modal-summary">
+                    <span class="section-icon">📝</span>
+                    <span class="section-name">Summary</span>
+                </li>
+                <li class="section-item" data-modal-target="#modal-experience">
+                    <span class="section-icon">💼</span>
+                    <span class="section-name">Experience</span>
+                </li>
+                <li class="section-item" data-modal-target="#modal-education">
+                    <span class="section-icon">🎓</span>
+                    <span class="section-name">Education</span>
+                </li>
+                <li class="section-item" data-modal-target="#modal-skills">
+                    <span class="section-icon">💡</span>
+                    <span class="section-name">Skills</span>
+                </li>
+                <li class="section-item" data-modal-target="#modal-projects">
+                    <span class="section-icon">🚀</span>
+                    <span class="section-name">Projects</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="resume-preview">
+            <div class="resume-paper">
+                <section id="resume-personal-info-preview" class="resume-section personal-info">
+                    <h1 class="resume-name" id="preview-name">Vedant Kasbekar</h1>
+                    <p class="resume-contact" id="preview-contact">vedantkasbekar@gmail.com | 1234567890 | linkedin.com/in/janedoe</p>
+                </section>
+
+                <section id="resume-summary-preview" class="resume-section">
+                    <h2 class="resume-section-title-ats">Summary</h2>
+                    <hr class="resume-hr-ats">
+                    <p class="resume-body" id="preview-summary">Dynamic and motivated professional with a proven record of... (Click the 'Summary' icon to edit this)</p>
+                </section>
+
+                <section id="resume-experience-preview" class="resume-section">
+                    <h2 class="resume-section-title-ats">Experience</h2>
+                    <hr class="resume-hr-ats">
+                    <div id="experience-list">
+                        <div class="resume-item">
+                            <h3 class="resume-item-title">Senior Software Engineer <span class="resume-item-dates">Jan 2022 - Present</span></h3>
+                            <h4 class="resume-item-subtitle">Tech Solutions Inc.</h4>
+                            <ul class="resume-bullets">
+                                <li>Led the development of a high-availability microservice...</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="resume-education-preview" class="resume-section">
+                    <h2 class="resume-section-title-ats">Education</h2>
+                    <hr class="resume-hr-ats">
+                    <div id="education-list">
+                        <div class="resume-item">
+                            <h3 class="resume-item-title">M.S. in Computer Science <span class="resume-item-dates">2020 - 2022</span></h3>
+                            <h4 class="resume-item-subtitle">University of Technology</h4>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="resume-skills-preview" class="resume-section">
+                    <h2 class="resume-section-title-ats">Skills</h2>
+                    <hr class="resume-hr-ats">
+                    <div class="resume-body" id="preview-skills">
+                        <p><strong>Programming:</strong> Python, JavaScript, Java, SQL</p>
+                        <p><strong>Frameworks:</strong> Flask, React, Spring Boot</p>
+                        <p><strong>Cloud:</strong> AWS, Docker, Kubernetes</p>
+                    </div>
+                </section>
+
+                 <section id="resume-projects-preview" class="resume-section">
+                    <h2 class="resume-section-title-ats">Projects</h2>
+                    <hr class="resume-hr-ats">
+                    <div id="project-list">
+                        <div class="resume-item">
+                            <h3 class="resume-item-title">AI Resume Analyzer <span class="resume-item-dates">github.com/link</span></h3>
+                            <h4 class="resume-item-subtitle">Python, Flask, Google Gemini</h4>
+                            <ul class="resume-bullets">
+                                <li>Developed a web app to parse resumes and JDs.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+
+<div id="modal-personal-info" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Edit Personal Info</h3>
+        <form id="form-personal-info" class="modal-form">
+            <div class="form-group">
+                <label for="info-name">Full Name</label>
+                <input type="text" id="info-name" value="Vedant Kasbekar">
+            </div>
+            <div class="form-group">
+                <label for="info-email">Email</label>
+                <input type="email" id="info-email" value="vedantkasbekar@gmail.com">
+            </div>
+            <div class="form-group">
+                <label for="info-phone">Phone</label>
+                <input type="tel" id="info-phone" value="1234567890">
+            </div>
+            <div class="form-group">
+                <label for="info-linkedin">LinkedIn Profile URL</label>
+                <input type="text" id="info-linkedin" value="linkedin.com/in/janedoe">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Cancel</button>
+                <button type="submit" class="button-primary">Save Info</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-summary" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Edit Summary</h3>
+        <form id="form-summary" class="modal-form">
+            <div class="form-group">
+                <label for="summary-text">Professional Summary</label>
+                <textarea id="summary-text" rows="6">Dynamic and motivated professional with a proven record of...</textarea>
+            </div>
+             <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Cancel</button>
+                <button type="submit" class="button-primary">Save Summary</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-experience" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Add Experience</h3>
+        <form id="form-experience" class="modal-form">
+            <div class="form-group">
+                <label for="exp-title">Job Title</label>
+                <input type="text" id="exp-title" name="exp-title" placeholder="e.g., Senior Software Engineer">
+            </div>
+            <div class="form-group">
+                <label for="exp-company">Company</label>
+                <input type="text" id="exp-company" name="exp-company" placeholder="e.g., Tech Solutions Inc.">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="exp-start-date">Start Date</label>
+                    <input type="text" id="exp-start-date" name="exp-start-date" placeholder="e.g., Jan 2022">
+                </div>
+                <div class="form-group">
+                    <label for="exp-end-date">End Date</label>
+                    <input type="text" id="exp-end-date" name="exp-end-date" placeholder="e.g., Present">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="exp-desc">Description (Start each line with a hyphen -)</label>
+                <textarea id="exp-desc" name="exp-desc" rows="5" placeholder="- Led the development of...&#10;- Mentored junior developers..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Close</button>
+                <button type="submit" class="button-primary">Add to Resume</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-education" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Add Education</h3>
+        <form id="form-education" class="modal-form">
+            <div class="form-group">
+                <label for="edu-degree">Degree or Certificate</label>
+                <input type="text" id="edu-degree" placeholder="e.g., M.S. in Computer Science">
+            </div>
+            <div class="form-group">
+                <label for="edu-school">School / University</label>
+                <input type="text" id="edu-school" placeholder="e.g., University of Technology">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edu-start-date">Start Date</label>
+                    <input type="text" id="edu-start-date" placeholder="e.g., 2020">
+                </div>
+                <div class="form-group">
+                    <label for="edu-end-date">End Date</label>
+                    <input type="text" id="edu-end-date" placeholder="e.g., 2022">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Cancel</button>
+                <button type="submit" class="button-primary">Add to Resume</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-skills" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Edit Skills</h3>
+        <form id="form-skills" class="modal-form">
+             <div class="form-group">
+                <label for="skills-programming">Programming Languages</label>
+                <input type="text" id="skills-programming" value="Python, JavaScript, Java, SQL">
+            </div>
+             <div class="form-group">
+                <label for="skills-frameworks">Frameworks & Libraries</label>
+                <input type="text" id="skills-frameworks" value="Flask, React, Spring Boot, Pandas">
+            </div>
+             <div class="form-group">
+                <label for="skills-cloud">Cloud & DevOps</label>
+                <input type="text" id="skills-cloud" value="AWS, Docker, Kubernetes, Terraform">
+            </div>
+             <div class="form-group">
+                <label for="skills-other">Other Tools</label>
+                <input type="text" id="skills-other" value="Git, Jira, Jenkins">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Cancel</button>
+                <button type="submit" class="button-primary">Save Skills</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-projects" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close-btn" title="Close">&times;</button>
+        <h3 class="modal-title">Add Project</h3>
+        <form id="form-project" class="modal-form">
+            <div class="form-group">
+                <label for="proj-name">Project Name</label>
+                <input type="text" id="proj-name" placeholder="e.g., AI Resume Analyzer">
+            </div>
+             <div class="form-group">
+                <label for="proj-tech">Technologies Used</label>
+                <input type="text" id="proj-tech" placeholder="e.g., Python, Flask, Google Gemini">
+            </div>
+            <div class="form-group">
+                <label for="proj-link">Link (GitHub, Live Demo)</label>
+                <input type="text" id="proj-link" placeholder="e.g., github.com/your-repo">
+            </div>
+            <div class="form-group">
+                <label for="proj-desc">Description (Start each line with a hyphen -)</label>
+                <textarea id="proj-desc" rows="4" placeholder="- Developed a web app to..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="button-secondary modal-close-btn">Cancel</button>
+                <button type="submit" class="button-primary">Add to Resume</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // --- Download Button Logic ---
+        const downloadBtn = document.getElementById('download-btn');
+        const downloadOptions = document.getElementById('download-options');
+
+        downloadBtn.addEventListener('click', function(event) {
+            event.stopPropagation();
+            downloadOptions.classList.toggle('show');
+        });
+
+        window.addEventListener('click', function(event) {
+            if (downloadOptions.classList.contains('show')) {
+                downloadOptions.classList.remove('show');
+            }
+        });
+
+        // (Download links are placeholders)
+        document.getElementById('download-pdf').addEventListener('click', (e) => e.preventDefault());
+        document.getElementById('download-docx').addEventListener('click', (e) => e.preventDefault());
+
+
+        // --- Modal Opening/Closing Logic ---
+        const modalTriggers = document.querySelectorAll('[data-modal-target]');
+        const modalCloseBtns = document.querySelectorAll('.modal-close-btn, .modal-overlay');
+
+        modalTriggers.forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const targetSelector = trigger.getAttribute('data-modal-target');
+                const modal = document.querySelector(targetSelector);
+                if (modal) {
+                    modal.classList.add('show');
+                }
+            });
+        });
+
+        modalCloseBtns.forEach(button => {
+            button.addEventListener('click', (event) => {
+                if (event.target.classList.contains('modal-overlay') || event.target.classList.contains('modal-close-btn')) {
+                    const modal = button.closest('.modal-overlay');
+                    if (modal) {
+                        modal.classList.remove('show');
+                    }
+                }
+            });
+        });
+
+        // --- Helper Function to close modal on save ---
+        function closeModal(formElement) {
+            formElement.closest('.modal-overlay').classList.remove('show');
+        }
+
+        // --- Helper function to format bullet points ---
+        function formatBullets(text) {
+            return text.split('\n')
+                       .filter(line => line.trim().startsWith('-'))
+                       .map(line => `<li>${line.trim().substring(1).trim()}</li>`)
+                       .join('');
+        }
+
+        // --- Helper function to create <p> tags for skills ---
+        function formatSkills(prog, frameworks, cloud, other) {
+            let html = '';
+            if (prog) html += `<p><strong>Programming:</strong> ${prog}</p>`;
+            if (frameworks) html += `<p><strong>Frameworks:</strong> ${frameworks}</p>`;
+            if (cloud) html += `<p><strong>Cloud:</strong> ${cloud}</p>`;
+            if (other) html += `<p><strong>Other:</strong> ${other}</p>`;
+            return html;
+        }
+
+        // --- FORM LOGIC: Connect forms to preview ---
+
+        // 1. Personal Info
+        const formPersonalInfo = document.getElementById('form-personal-info');
+        formPersonalInfo.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('info-name').value;
+            const email = document.getElementById('info-email').value;
+            const phone = document.getElementById('info-phone').value;
+            const linkedin = document.getElementById('info-linkedin').value;
+
+            document.getElementById('preview-name').innerText = name;
+            document.getElementById('preview-contact').innerText = `${email} | ${phone} | ${linkedin}`;
+            closeModal(formPersonalInfo);
+        });
+
+        // 2. Summary
+        const formSummary = document.getElementById('form-summary');
+        formSummary.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const summary = document.getElementById('summary-text').value;
+            document.getElementById('preview-summary').innerText = summary;
+            closeModal(formSummary);
+        });
+
+        // 3. Experience
+        const formExperience = document.getElementById('form-experience');
+        const experienceList = document.getElementById('experience-list');
+        let firstExperience = true;
+        formExperience.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(firstExperience) {
+                experienceList.innerHTML = ''; // Clear placeholder
+                firstExperience = false;
+            }
+
+            const title = document.getElementById('exp-title').value;
+            const company = document.getElementById('exp-company').value;
+            const startDate = document.getElementById('exp-start-date').value;
+            const endDate = document.getElementById('exp-end-date').value;
+            const desc = document.getElementById('exp-desc').value;
+
+            const newItemHTML = `
+                <div class="resume-item">
+                    <h3 class="resume-item-title">${title} <span class="resume-item-dates">${startDate} - ${endDate}</span></h3>
+                    <h4 class="resume-item-subtitle">${company}</h4>
+                    <ul class="resume-bullets">
+                        ${formatBullets(desc)}
+                    </ul>
+                </div>
+            `;
+            experienceList.insertAdjacentHTML('beforeend', newItemHTML); // Add new item
+            formExperience.reset(); // Clear form to add another
+        });
+
+        // 4. Education
+        const formEducation = document.getElementById('form-education');
+        const educationList = document.getElementById('education-list');
+        let firstEducation = true;
+        formEducation.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(firstEducation) {
+                educationList.innerHTML = ''; // Clear placeholder
+                firstEducation = false;
+            }
+
+            const degree = document.getElementById('edu-degree').value;
+            const school = document.getElementById('edu-school').value;
+            const startDate = document.getElementById('edu-start-date').value;
+            const endDate = document.getElementById('edu-end-date').value;
+
+            const newItemHTML = `
+                <div class="resume-item">
+                    <h3 class="resume-item-title">${degree} <span class="resume-item-dates">${startDate} - ${endDate}</span></h3>
+                    <h4 class="resume-item-subtitle">${school}</h4>
+                </div>
+            `;
+            educationList.insertAdjacentHTML('beforeend', newItemHTML);
+            formEducation.reset(); // Clear form
+        });
+
+        // 5. Skills
+        const formSkills = document.getElementById('form-skills');
+        formSkills.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const prog = document.getElementById('skills-programming').value;
+            const frameworks = document.getElementById('skills-frameworks').value;
+            const cloud = document.getElementById('skills-cloud').value;
+            const other = document.getElementById('skills-other').value;
+
+            document.getElementById('preview-skills').innerHTML = formatSkills(prog, frameworks, cloud, other);
+            closeModal(formSkills);
+        });
+
+        // 6. Projects
+        const formProject = document.getElementById('form-project');
+        const projectList = document.getElementById('project-list');
+        let firstProject = true;
+        formProject.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if(firstProject) {
+                projectList.innerHTML = ''; // Clear placeholder
+                firstProject = false;
+            }
+
+            const name = document.getElementById('proj-name').value;
+            const tech = document.getElementById('proj-tech').value;
+            const link = document.getElementById('proj-link').value;
+            const desc = document.getElementById('proj-desc').value;
+
+            const newItemHTML = `
+                <div class="resume-item">
+                    <h3 class="resume-item-title">${name} <span class="resume-item-dates">${link}</span></h3>
+                    <h4 class="resume-item-subtitle">${tech}</h4>
+                    <ul class="resume-bullets">
+                        ${formatBullets(desc)}
+                    </ul>
+                </div>
+            `;
+            projectList.insertAdjacentHTML('beforeend', newItemHTML);
+            formProject.reset(); // Clear form
+        });
+
+    });
+</script>
+{% endblock %}
